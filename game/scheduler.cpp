@@ -30,12 +30,14 @@ void scheduler_destroy(Scheduler **scheduler)
 
     scheduler_clear_tasks(*scheduler); // Clear all tasks from the scheduler before destroying the scheduler
     delete *scheduler;
+
+    *scheduler = nullptr;
 }
 
 void scheduler_add_task(Scheduler *scheduler, Uint64 relative_time,
-                      void (*callback)(void *arg), 
-					  bool (*cancel_checker)(const Task *task), void (*cancel_callback)(void *user_data),
-                      void (*destroyer)(void *user_data), void *user_data)
+                      TaskCallback callback, TaskCancelChecker cancel_checker,
+                      TaskCancelCallback cancel_callback, TaskDestroyer destroyer,
+                      void *user_data)
 {
     if (!scheduler || !callback) return;
 
@@ -74,6 +76,9 @@ void scheduler_process_tasks(Scheduler *scheduler)
         }
 
         if (curr_task.callback)
+        {
             curr_task.callback(curr_task.user_data); // Execute the callback function
+            run_destroyer(curr_task); // Destroy the user data if the destroyer exists
+        }
     }
 }

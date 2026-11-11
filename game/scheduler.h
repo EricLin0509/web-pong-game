@@ -25,6 +25,11 @@ typedef struct Task {
     void *user_data;
 } Task;
 
+typedef void (*TaskCallback)(void *user_data);
+typedef bool (*TaskCancelChecker)(const struct Task *task);
+typedef void (*TaskCancelCallback)(void *user_data);
+typedef void (*TaskDestroyer)(void *user_data);
+
 Scheduler *scheduler_create(void);
 
 void scheduler_destroy(Scheduler **scheduler);
@@ -45,11 +50,12 @@ void scheduler_destroy(Scheduler **scheduler);
   * the destroyer function to be called when the task is processed/cleared
   * @param user_data
   * the user data to be passed to the callback function
+  * @warning If the cancel_checker returns true, the destroyer function will NOT be called
 */
 void scheduler_add_task(Scheduler *scheduler, Uint64 relative_time,
-                      void (*callback)(void *arg), 
-					  bool (*cancel_checker)(const Task *task), void (*cancel_callback)(void *user_data),
-                      void (*destroyer)(void *user_data), void *user_data);
+                      TaskCallback callback, TaskCancelChecker cancel_checker,
+                      TaskCancelCallback cancel_callback, TaskDestroyer destroyer,
+                      void *user_data);
 
 /* Clear all tasks from a scheduler */ 
 void scheduler_clear_tasks(Scheduler *scheduler);

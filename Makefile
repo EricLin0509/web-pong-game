@@ -32,3 +32,5 @@ uninstall:
 clean:
 	make -C $(GAMEDIR) clean
 	rm -rf $(VUE_WASM_DIR)/*
+
+.PHONY: all build_wasm copy_files run_server local run_local install uninstall clean

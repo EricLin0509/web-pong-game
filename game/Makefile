@@ -47,3 +47,4 @@ uninstall:
 clean:
 	rm -f $(OUT)*
 
+.PHONY: all gen_font wasm wasm_benchmark release debug run install uninstall clean
